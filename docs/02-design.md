@@ -215,8 +215,8 @@ shows up early, not when a failed message is lost.
 ## 5. What it promises, and what it doesn't (R-4, R-5)
 
 It promises:
-- No message is lost while RabbitMQ is healthy. The original is acked only after its copy, or its parked
-  message, is stored and not sent back. If that can't be proven, it's parked.
+- The library does not drop a message while RabbitMQ is healthy. The original is acked only after its copy, or its parked
+  message, is stored and not sent back. If that can't be proven, it's parked. A crash before the ack leaves a duplicate, not a loss.
 - Retries stop after a time limit, using a small, fixed number of delay queues.
 - The retry state travels with the message. It survives restarts, and queues with different time limits
   can share delay queues.
