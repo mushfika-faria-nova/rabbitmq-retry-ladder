@@ -4,8 +4,8 @@
 
 Spring Boot starter for loss-free RabbitMQ consumer retries with exponential backoff, a plateau and a time budget.
 
-If you use Kafka, Spring already has `@RetryableTopic`. If you use RabbitMQ, there is no equivalent.
-This library fills that gap, and adds a time budget and an audit trail.
+If you use Kafka, Spring already has `@RetryableTopic`. RabbitMQ 4.3 has a simple built-in delayed retry. It has no time budget and no exponential backoff.
+This library adds exponential backoff, a time budget and an audit trail.
 
 > Status: built and tested. A showcase project, not published to Maven Central. Where it stands: [docs/00-status.md](docs/00-status.md). Design: [docs/02-design.md](docs/02-design.md).
 
@@ -116,11 +116,11 @@ This library is for cases where it doesn't fit, such as payments, banking alerts
 
 | You need | RabbitMQ 4.3 built-in | This library |
 |---|---|---|
-| Exponential waits with a plateau (1m, 2m, 4m, 8m) | No: the wait grows linearly with the attempt count | Yes |
+| Exponential waits with a plateau (1m, 2m, 4m, 8m) | No: the wait grows linearly with the attempt count, up to a cap | Yes |
 | Stop after a time budget ("30 minutes after the first failure") | No: it stops by attempt count only | Yes |
 | Skip retries for errors that can never succeed | No | Yes, with reason `non-retryable` |
 | An audit trail: first-failure time, each wait, why it stopped | Only a delivery count | Yes, in headers, metrics and logs |
-| Works before RabbitMQ 4.3 | No | Yes, on RabbitMQ 4.x |
+| Works before RabbitMQ 4.3 | No | Yes, on RabbitMQ 4.x (tested on 4.1) |
 
 Use the built-in feature when a simple, attempt-based, linear retry is enough.
 Why the broker holds retries at all (and not Resilience4j, Kafka or Redis): [decision 7](docs/03-decisions.md).
