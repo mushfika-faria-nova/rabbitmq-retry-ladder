@@ -149,7 +149,7 @@ Why the broker holds retries at all (and not Resilience4j, Kafka or Redis): [dec
 
 ## Guarantees
 
-- No message is lost while RabbitMQ is healthy. The original is acked only after RabbitMQ confirms its retry copy or parked copy.
+- The original is acked only after RabbitMQ confirms its retry copy or parked copy. A crash before that leaves a duplicate, not a loss. This is tested on one RabbitMQ node only.
 - A message can arrive twice, so your handler must be safe to run twice. The demo's `OrderHandler` shows a simple way.
 - No ordering: a retried message goes behind newer ones.
 - No thread sleeps while a message waits.
