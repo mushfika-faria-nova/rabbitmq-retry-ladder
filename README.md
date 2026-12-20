@@ -1,13 +1,15 @@
 # rabbitmq-retry-ladder
 
-**Who this is for:** Spring Boot teams whose RabbitMQ consumers need retries that wait in the broker, survive restarts, never lose a message, and leave an audit trail.
+**Who this is for:** Spring Boot teams whose RabbitMQ consumers need retries that wait in the broker, survive restarts, and leave an audit trail.
 
-Spring Boot starter for loss-free RabbitMQ consumer retries with exponential backoff, a plateau and a time budget.
+A showcase Spring Boot library for RabbitMQ consumer retries with exponential backoff, a plateau and a time budget.
 
 If you use Kafka, Spring already has `@RetryableTopic`. RabbitMQ 4.3 has a simple built-in delayed retry. It has no time budget and no exponential backoff.
 This library adds exponential backoff, a time budget and an audit trail.
 
-> Status: built and tested. A showcase project, not published to Maven Central. Where it stands: [docs/00-status.md](docs/00-status.md). Design: [docs/02-design.md](docs/02-design.md).
+> Status: built and tested. A showcase project, not published to Maven Central. It has not been security-reviewed or tested on a RabbitMQ cluster.
+>
+> Upgrading: the app queues listed under `retry-ladder.queues` now carry at-least-once dead-lettering settings (quorum queues only). RabbitMQ refuses to start the app if an existing queue has different settings. Drain or move the messages out of those queues first, then delete and let the app declare them again. Deleting a queue with messages in it loses them. Where it stands: [docs/00-status.md](docs/00-status.md). Design: [docs/02-design.md](docs/02-design.md).
 
 ## What it does
 

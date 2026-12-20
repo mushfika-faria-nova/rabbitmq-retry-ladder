@@ -23,7 +23,7 @@ To change a decision, don't edit its row. Add a new row that replaces it, and ma
 ## Details for developers
 
 1. Header `x-original-queue`, headers exchange `<p>.return`, bindings with `x-match=all-with-x` (plain `all` skips headers that start with `x-`). The Phase 2 test checks the header survives the move.
-2. Delay queues set `x-dead-letter-strategy=at-least-once`, `x-overflow=reject-publish` (without it RabbitMQ falls back to the unsafe way) and an `x-max-length`. A full delay queue refuses the retry, and the original goes to the parking queue.
+2. Delay queues set `x-dead-letter-strategy=at-least-once`, `x-overflow=reject-publish` (without it RabbitMQ falls back to the unsafe way) and an `x-max-length`. A full delay queue refuses the retry, and the original goes to the parking queue. Quorum app queues get the same two settings, so the last-resort move to the parking queue also uses at-least-once. Classic app queues are left as they are.
 3. `void handle(Message message, Channel channel, MessageWork work) throws IOException;` with `@RabbitListener(ackMode = "MANUAL")`. Retries go out on the library's own connection.
 4. Queue-level `x-message-ttl`. The settings decide how many queues. Settings that need too many stop startup.
 5. `retry-ladder.non-retryable`, `window`, `max-attempts`, header `x-first-failed-at`. Reasons: `non-retryable`, `window`, `attempts`. See 02-design.md section 2.
