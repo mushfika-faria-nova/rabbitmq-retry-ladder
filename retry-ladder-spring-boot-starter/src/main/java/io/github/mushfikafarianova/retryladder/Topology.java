@@ -65,7 +65,11 @@ final class Topology {
                     .deadLetterExchange(parkingExchange())
                     .deadLetterRoutingKey(parkingQueue(name));
             if (appQueueType == QueueType.QUORUM) {
-                app.quorum();
+                // The last-resort move to the parking queue must not drop the message if that move fails
+                // (decision 2). At-least-once needs reject-publish; classic queues have no such option.
+                app.quorum()
+                        .withArgument("x-dead-letter-strategy", "at-least-once")
+                        .withArgument("x-overflow", "reject-publish");
             }
             d.add(app.build());
             Queue dlq = QueueBuilder.durable(parkingQueue(name)).quorum().build();

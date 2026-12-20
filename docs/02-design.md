@@ -72,7 +72,7 @@ The time limit is checked when a retry is planned, not when it runs. If the app 
 planned just inside the limit can run after it. If it fails again, it's parked.
 
 The clock is the app server's clock. Servers that share delay queues should keep their clocks in sync (NTP).
-A clock difference shifts the limit a little. It never loses a message.
+A clock difference shifts the limit a little. It does not cause a message to be lost.
 
 ## 3. Queues and exchanges (R-1, R-5)
 
@@ -188,8 +188,10 @@ cause a duplicate.
 A message parked this way has no `x-retry-exhausted-reason` header. RabbitMQ's `x-death` header shows it was
 rejected, and the log and the `park_failed` counter show why.
 
-**Parking fails too.** Same: reject. The queue's own dead-letter setting is the last safety net. That's why
-quorum queues are the default (decision 2).
+**Parking fails too.** Same: reject. The queue's own dead-letter setting is the last fallback. Quorum app queues are declared with
+at-least-once dead-lettering (decision 2); classic queues keep RabbitMQ's default, which is best effort.
+The test checks the settings are declared and that a rejected message is parked. It does not show that no
+message is lost when parking is unavailable: a single-node test broker cannot show that.
 
 **The app's code throws an `Error`**, not an exception, for example an `AssertionError`. A retry could hit
 the same bug. If the `Error` reached Spring, it would stop the listener, and by default the whole app.
